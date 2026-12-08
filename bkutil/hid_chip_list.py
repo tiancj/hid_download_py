@@ -11,12 +11,14 @@
 from .chip.ExternDownloadFormat import CHIP_EXTERN_Erase, CHIP_EXTERN_Reset
 from .chip.BK3435DownloadFormat import *
 from .chip.BK7231DownloadFormat import *
+from .chip.BK7236NDownloadFormat import *
 
 EXTERN_FLASH = 0
 CHIP_TYPE_BK7231 = 1
 CHIP_TYPE_BK7231U = 2
 CHIP_TYPE_BK7221U = 3
 CHIP_TYPE_BK7251 = 4
+CHIP_TYPE_BK7236N = 5
 
 # tagDownload_Format
 EXTERN_FLASH_FORMAT = 0
@@ -34,6 +36,7 @@ FlashSectorLengthList = (
     FLASH_SECTOR_256_SIZE,		# CHIP_TYPE_BK7231U
     FLASH_SECTOR_256_SIZE,		# CHIP_TYPE_BK7221U
     FLASH_SECTOR_256_SIZE,		# CHIP_TYPE_BK7251
+    FLASH_SECTOR_256_SIZE,		# CHIP_TYPE_BK7236N
 )
 
 FlashEraseSectorLenList = (
@@ -42,6 +45,7 @@ FlashEraseSectorLenList = (
     4*1024,						# CHIP_TYPE_BK7231U
     4*1024,						# CHIP_TYPE_BK7221U
     4*1024,						# CHIP_TYPE_BK7251
+    4*1024,						# CHIP_TYPE_BK7236N
 )
 
 DownFormatList = (
@@ -50,6 +54,7 @@ DownFormatList = (
     CHIP_BK7231U_FORMAT,		# CHIP_TYPE_BK7231U //changed by wang
     CHIP_BK7231U_FORMAT,		# CHIP_TYPE_BK7221U //changed by wang
     CHIP_BK7231U_FORMAT,		# CHIP_TYPE_BK7251U //changed by wang
+    EXTERN_FLASH_FORMAT,		# CHIP_TYPE_BK7236N
 )
 
 FlashLoadFileMaxSize = (
@@ -58,6 +63,7 @@ FlashLoadFileMaxSize = (
     2*1024*1024,		    # CHIP_TYPE_BK7231U
     2*1024*1024,		    # CHIP_TYPE_BK7221U
     2*1024*1024,		    # CHIP_TYPE_BK7251
+    4*1024*1024,		    # CHIP_TYPE_BK7236N
 )
 
 SpiDivClkList = (
@@ -66,6 +72,7 @@ SpiDivClkList = (
     0,		                    # CHIP_TYPE_BK7231U
     0,		                    # CHIP_TYPE_BK7221U
     0,		                    # CHIP_TYPE_BK7251
+    0,		                    # CHIP_TYPE_BK7236N
 )
 
 RollCodeLengthList = (
@@ -74,6 +81,7 @@ RollCodeLengthList = (
     0,		                    # CHIP_TYPE_BK7231U
     0,		                    # CHIP_TYPE_BK7221U
     0,		                    # CHIP_TYPE_BK7251
+    0,		                    # CHIP_TYPE_BK7236N
 )
 
 ChipStrList = (
@@ -82,6 +90,7 @@ ChipStrList = (
     "BK7231U",		            # CHIP_TYPE_BK7231U
     "BK7221U",		            # CHIP_TYPE_BK7221U
     "BK7251",		            # CHIP_TYPE_BK7251
+    "BK7236N",		            # CHIP_TYPE_BK7236N
 )
 
 Reset = (
@@ -90,6 +99,16 @@ Reset = (
     CHIP_BK3435_Reset,			# CHIP_TYPE_BK7231U
     CHIP_BK3435_Reset,			# CHIP_TYPE_BK7221U
     CHIP_BK3435_Reset,			# CHIP_TYPE_BK7251
+    CHIP_BK7236N_Reset,			# CHIP_TYPE_BK7236N
+)
+
+DebugReset = (
+    CHIP_EXTERN_Reset,			# EXTERN_FLASH
+    CHIP_EXTERN_Reset,			# CHIP_TYPE_BK7231
+    CHIP_BK3435_Reset,			# CHIP_TYPE_BK7231U
+    CHIP_BK3435_Reset,			# CHIP_TYPE_BK7221U
+    CHIP_BK3435_Reset,			# CHIP_TYPE_BK7251
+    CHIP_BK7236N_DebugDl_Reset,	# CHIP_TYPE_BK7236N
 )
 
 Erase = (
@@ -98,6 +117,7 @@ Erase = (
     CHIP_EXTERN_Erase,			# CHIP_TYPE_BK7231U
     CHIP_EXTERN_Erase,			# CHIP_TYPE_BK7221U
     CHIP_EXTERN_Erase,			# CHIP_TYPE_BK7251
+    CHIP_EXTERN_Erase,			# CHIP_TYPE_BK7236N
 )
 
 Start = (
@@ -106,6 +126,7 @@ Start = (
     CHIP_BK3435_Start,			# CHIP_TYPE_BK7231U
     CHIP_BK3435_Start,			# CHIP_TYPE_BK7221U
     CHIP_BK3435_Start,			# CHIP_TYPE_BK7251
+    CHIP_BK3435_Start,			# CHIP_TYPE_BK7236N
 )
 
 End = (
@@ -114,6 +135,7 @@ End = (
     CHIP_BK3435_End,			# CHIP_TYPE_BK7231U
     CHIP_BK3435_End,			# CHIP_TYPE_BK7221U
     CHIP_BK3435_End,			# CHIP_TYPE_BK7251
+    CHIP_BK7236N_End,			# CHIP_TYPE_BK7236N
 )
 
 writeDbug = (
@@ -122,6 +144,7 @@ writeDbug = (
     None, #CHIP_BK3435_WriteDebug,		# CHIP_TYPE_BK7231U
     None, #CHIP_BK3435_WriteDebug,		# CHIP_TYPE_BK7221U
     None, #CHIP_BK3435_WriteDebug,		# CHIP_TYPE_BK7251
+    None,			                    # CHIP_TYPE_BK7236N
 )
 
 ReadDbug = (
@@ -130,6 +153,7 @@ ReadDbug = (
     None, #CHIP_BK3435_ReadDebug,		# CHIP_TYPE_BK7231U
     None, #CHIP_BK3435_ReadDebug,		# CHIP_TYPE_BK7221U
     None, #CHIP_BK3435_ReadDebug,		# CHIP_TYPE_BK7251
+    None,			                    # CHIP_TYPE_BK7236N
 )
 
 ConfigWrite = (
@@ -138,6 +162,7 @@ ConfigWrite = (
     None,			                    # CHIP_TYPE_BK7231U  //ex val = CHIP_BK3435_Config
     None,			                    # CHIP_TYPE_BK7221U  //ex val = CHIP_BK3435_Config
     None,			                    # CHIP_TYPE_BK7251  //ex val = CHIP_BK3435_Config
+    None,			                    # CHIP_TYPE_BK7236N
 )
 
 ConfigAnalyze = (
@@ -146,6 +171,7 @@ ConfigAnalyze = (
     None, #CHIP_BK3431s_Config,    	    # CHIP_TYPE_BK7231U 
     None, #CHIP_BK3431s_Config,		    # CHIP_TYPE_BK7221U
     None, #CHIP_BK3431s_Config,		    # CHIP_TYPE_BK7251
+    None,			                    # CHIP_TYPE_BK7236N
 )
 
 ConfigLoad = (
@@ -154,6 +180,7 @@ ConfigLoad = (
     None, #CHIP_BK7231_LoadConfig,		# CHIP_TYPE_BK7231U
     None,			                    # CHIP_TYPE_BK7221U
     None,			                    # CHIP_TYPE_BK7251
+    None,			                    # CHIP_TYPE_BK7236N
 )
 
 AddrCheck = (
@@ -162,6 +189,7 @@ AddrCheck = (
     None,			                    # CHIP_TYPE_BK7231U
     None,			                    # CHIP_TYPE_BK7221U
     None,			                    # CHIP_TYPE_BK7251
+    None,			                    # CHIP_TYPE_BK7236N
 )
 
 def FlashSectorLengthBufGet(SelectChipNumb):
@@ -190,6 +218,9 @@ def ChipStrListGet(SelectChipNumb):
 
 def ResetGet(SelectChipNumb):
 	return Reset[SelectChipNumb]
+
+def DebugResetGet(SelectChipNumb):
+	return DebugReset[SelectChipNumb]
 
 def EraseGet(SelectChipNumb):
 	return Erase[SelectChipNumb]

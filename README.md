@@ -72,7 +72,7 @@ uv build --no-build-isolation
 
 ```
 hidprogram -h
-usage: hidprogram [-h] [-c {bk7231,bk7231s,bk7231u,bk7221u,bk7251}] [-m {soft,hard}] filename
+usage: hidprogram [-h] [-c {bk7231,bk7231s,bk7231u,bk7231n,bk7221u,bk7251,bk7236n}] [-m {soft,hard}] [filename]
 
 Beken HID Downloader.
 
@@ -81,9 +81,35 @@ positional arguments:
 
 optional arguments:
   -h, --help            show this help message and exit
-  -c {bk7231,bk7231s,bk7231u,bk7221u,bk7251}, --chip {bk7231,bk7231s,bk7231u,bk7221u,bk7251}
+  -c {bk7231,bk7231s,bk7231u,bk7231n,bk7221u,bk7251,bk7236n}, --chip {bk7231,bk7231s,bk7231u,bk7231n,bk7221u,bk7251,bk7236n}
                         chip type
   -m {soft,hard}, --mode {soft,hard}
+```
+
+## BK7236N debug Usage
+
+`-d/--debug` first enters BK7236N debug mode (power on + reset), then runs the
+specified action. Only `bk7236n` is supported.
+
+```bash
+# Just enter debug mode
+hidprogram -c bk7236n -d enter
+
+# Enter debug mode then send FastStart, in one command
+hidprogram -c bk7236n -d faststart
+
+# AHB register read / write (add --safety to use 0xE9/0xE6)
+hidprogram -c bk7236n -d regrd -a 0x44000100
+hidprogram -c bk7236n -d regwr -a 0x44000100 -v 0x1
+
+# Mode write, default cmd is 0xC5
+hidprogram -c bk7236n -d mode --cmd 0xC5
+
+# Extra write: command + addr byte + data byte
+hidprogram -c bk7236n -d extra --cmd 0x56 --addr 0x0 --data 0x20
+
+# Debug download (same as "芯片调试下载")
+hidprogram -c bk7236n -d download -f firmware.bin
 ```
 
 ## Uart downloader Usage

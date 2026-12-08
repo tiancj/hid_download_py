@@ -74,6 +74,7 @@ class HidDownloader:
         self.RollCodeLen = RollCodeLengthListGet(chipIndex)
         self.pbar = None
         self.extra = extra
+        self.debug_mode = False
 
     def log(self, text):
         """
@@ -122,6 +123,50 @@ class HidDownloader:
             self.log("烧录失败")
         self.pbar.close()
 
+    def OpenDevice(self):
+        """open hid device without starting a download"""
+        self.dev = HidDevice(self.vid, self.pid, self.path)
+        self.dev.Open()
+
+    def EnterDebug(self):
+        """enter chip debug mode: power on in download state then reset chip"""
+        self.OpenDevice()
+        if not self.SetVccVppLoadStatu():
+            self.log("Vpp打开失败")
+            return False
+        self.debug_mode = True
+        reset = ResetGet(self.chipIndex)
+        if reset and not reset(self, self.spi_mode, self.DownFormat):
+            self.log("复位失败")
+            return False
+        return True
+
+    def DebugDownload(self, filename):
+        """debug download: reset in debug mode, erase then write image"""
+        statinfo = os.stat(filename)
+        size = statinfo.st_size
+        size = (size+255)//256*256
+        total_num = (size + HID_BUF - 1)//HID_BUF
+        if posix:
+            self.pbar = tqdm(total=total_num, position=self.extra, ncols=80)
+        else:
+            self.pbar = tqdm(total=total_num, position=self.extra, ncols=60,
+                    bar_format="{desc} {percentage:3.0f}% [{elapsed}/{remaining}{postfix}, {rate_fmt}{postfix}]")
+
+        try:
+            reset = DebugResetGet(self.chipIndex)
+            if reset and not reset(self, self.spi_mode, self.DownFormat):
+                self.log("调试复位失败")
+                return False
+            erase = EraseGet(self.chipIndex)
+            if erase and not erase(self):
+                self.log("擦除失败")
+                return False
+            self.log("芯片下载中")
+            return self.WriteImage(filename)
+        finally:
+            self.pbar.close()
+
     def ChipStartDownload(self, filename):
         if not self.SetVccVppLoadStatu():
             # print("Vpp打开失败(!=0xee)！")
@@ -141,6 +186,8 @@ class HidDownloader:
 
     ## Verfied
     def SetVccVppLoadStatu(self):
+        if self.debug_mode:
+            return True
         send_buf = bytearray(5)
         send_buf[0] = VPP_VCC_POWER_UPDATE
         send_buf[1] = DOWNLOAD_STATE
@@ -156,6 +203,8 @@ class HidDownloader:
         return True
 
     def SetVccVppIdleStatu(self, success):
+        if self.debug_mode:
+            return True
         send_buf = bytearray(FT_MSG_SIZE_FLASH)
         send_buf[0] = VPP_VCC_POWER_UPDATE
         send_buf[1] = IDLE_STATE if success else ERROR_STATE
