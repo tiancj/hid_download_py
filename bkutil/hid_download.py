@@ -75,6 +75,7 @@ class HidDownloader:
         self.pbar = None
         self.extra = extra
         self.debug_mode = False
+        self.dev = None
 
     def log(self, text):
         """
@@ -116,17 +117,27 @@ class HidDownloader:
             if self.ChipStartDownload(filename):
                 # print('Success')
                 self.log("烧录成功")
+                success = True
             else:
                 # print('Failed')
                 self.log("烧录失败")
+                success = False
         except OSError as e:
             self.log("烧录失败")
+            success = False
         self.pbar.close()
+        return success
 
     def OpenDevice(self):
         """open hid device without starting a download"""
         self.dev = HidDevice(self.vid, self.pid, self.path)
         self.dev.Open()
+
+    def CloseDevice(self):
+        """close hid device if opened"""
+        if self.dev:
+            self.dev.dev.close()
+            self.dev = None
 
     def EnterDebug(self):
         """enter chip debug mode: power on in download state then reset chip"""

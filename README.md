@@ -98,6 +98,9 @@ hidprogram -c bk7236n -d enter
 # Enter debug mode then send FastStart, in one command
 hidprogram -c bk7236n -d faststart
 
+# Flash an image first, then enter debug mode and send FastStart
+hidprogram -c bk7236n -m soft -d faststart firmware_crc.bin
+
 # AHB register read / write (add --safety to use 0xE9/0xE6)
 hidprogram -c bk7236n -d regrd -a 0x44000100
 hidprogram -c bk7236n -d regwr -a 0x44000100 -v 0x1

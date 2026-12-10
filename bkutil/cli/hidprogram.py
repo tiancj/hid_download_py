@@ -89,6 +89,11 @@ def check_debug_args(args):
         if not os.path.exists(filename):
             print("file: {} not exist".format(filename))
             sys.exit(-1)
+    if args.debug == 'faststart':
+        filename = args.file or args.filename
+        if filename and not os.path.exists(filename):
+            print("file: {} not exist".format(filename))
+            sys.exit(-1)
 
 
 def run_debug(args):
@@ -107,6 +112,16 @@ def run_debug(args):
     downloader = bkutil.HidDownloader(chip_map[args.chip], spi_mode,
                                       path=spi_device_paths[0])
 
+    action = args.debug
+    target = args.file or args.filename
+
+    # faststart with an image: flash it first, then enter debug and faststart
+    if action == 'faststart' and target:
+        if not downloader.Download(target):
+            print("烧录失败")
+            sys.exit(-1)
+        downloader.CloseDevice()
+
     try:
         if not downloader.EnterDebug():
             print("进入调试模式失败")
@@ -115,7 +130,6 @@ def run_debug(args):
         print("打开SPI失败")
         sys.exit(-1)
 
-    action = args.debug
     if action == 'faststart':
         ok = bkutil.CHIP_BK7236N_FastStart(downloader)
     elif action == 'mode':
